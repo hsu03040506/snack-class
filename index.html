@@ -85,7 +85,7 @@ input::placeholder{color:#ffffff99}
 <div id="h1">
 <div class="row"><button class="go" id="quick">隨機配對</button><button class="alt" id="friend">跟朋友玩</button></div>
 <div class="row"><button class="ghost" id="solo">單人練學生</button><button class="ghost" id="solot">單人練老師</button></div>
-<div class="info" tabindex="0" aria-label="注意事項與玩法"><div class="goalbox"><b>怎樣算贏</b><br>學生：撐到下課，而且至少一人吃到 2000 分就贏。罰站就輸<br>老師：抓到 6 次（每人最多算 2 次），或下課時沒有學生到 2000 分就贏。冤枉 3 次就輸<br>老師前 30 秒就輸，會有 10 秒課後輔導可以翻盤：老師抓到 2 個人就贏，學生每人要吃完 1 份</div><p class="note"><b>注意：</b>10 種食物聲音都不一樣，記得開聲音！洋芋片、脆麵、汽水特別大聲，老師聽得到。<br>擦嘴要按住 1 秒，老師回頭時還在擦，也會被抓！</p><div class="how"><div><b>當學生</b><ol><li>老師寫黑板時，按住「吃」</li><li>看到「？」馬上放手</li><li>嘴巴髒到 80% 前，按住「擦嘴」1 秒</li></ol></div><div><b>當老師</b><ol><li>聽到聲音，按「回頭抓人」</li><li>點在吃、擦嘴或嘴角有醬的人</li><li>冤枉 3 次就下台</li></ol></div></div><p class="small" style="margin:8px 0 0">每局隨機抽 1 個老師、4 個學生，一節課 60 秒。學生被抓 3 次就罰站，吃太快會爆咳。</p></div><div class="more" aria-hidden="true">往下滑看玩法 ▾</div>
+<div class="info" tabindex="0" aria-label="注意事項與玩法"><div class="goalbox"><b>怎樣算贏</b><br>學生：撐到下課，而且沒罰站的人裡有人吃到 2000 分就贏。罰站就輸，分數也不算<br>老師：抓到 6 次（每人最多算 2 次），或下課時沒罰站的人都不到 2000 分就贏。冤枉 3 次就輸<br>老師前 30 秒就輸，會有 10 秒課後輔導可以翻盤：老師抓到 2 個人就贏，學生每人要吃完 1 份</div><p class="note"><b>注意：</b>10 種食物聲音都不一樣，記得開聲音！洋芋片、脆麵、汽水特別大聲，老師聽得到。<br>擦嘴要按住 1 秒，老師回頭時還在擦，也會被抓！</p><div class="how"><div><b>當學生</b><ol><li>老師寫黑板時，按住「吃」</li><li>看到「？」馬上放手</li><li>嘴巴髒到 80% 前，按住「擦嘴」1 秒</li></ol></div><div><b>當老師</b><ol><li>聽到聲音，按「回頭抓人」</li><li>點在吃、擦嘴或嘴角有醬的人</li><li>冤枉 3 次就下台</li></ol></div></div><p class="small" style="margin:8px 0 0">每局隨機抽 1 個老師、4 個學生，一節課 60 秒。學生被抓 3 次就罰站，吃太快會爆咳。</p></div><div class="more" aria-hidden="true">往下滑看玩法 ▾</div>
 </div>
 <div id="h2" hidden>
 <button class="go big" id="make">開新房間</button>
@@ -434,8 +434,8 @@ function win(){return G.seats.map(id=>({id,s:S(id)})).sort((a,b)=>dead(a)-dead(b
 const otN=()=>G.seats.filter(i=>{const q=S(i);return!q.gone&&q.hp<num(G.bh&&G.bh[i],0,HP)}).length,otNeed=()=>num(G.on,1,9);
 /* 同一個學生最多算 CAP 次，避免一個人亂玩拖累全班 */
 const CAP=2,capN=q=>q.gone?0:Math.min(CAP,HP-q.hp),caughtN=()=>G.seats.reduce((a,i)=>a+capN(S(i)),0),need=()=>Math.max(CAP,CAP*G.seats.filter(i=>!S(i).gone).length-2);
-/* 學生隊的最低門檻：有真人學生時只看真人，避免電腦代打 */
-const GOAL=2000,topS=()=>{const h=G.seats.filter(i=>!/^b\d$/.test(i));return Math.max(0,...(h.length?h:G.seats).map(i=>S(i).sc))};
+/* 學生隊的最低門檻，罰站的人不算：有真人學生時只看真人，避免電腦代打 */
+const GOAL=2000,topS=()=>{const h=G.seats.filter(i=>!/^b\d$/.test(i));return Math.max(0,...(h.length?h:G.seats).map(i=>S(i)).filter(q=>q.hp>0).map(q=>q.sc))};
 const badT=()=>{if(amT())return wrong>2&&oops<=0&&otSeen==(G.ot?1:0);const q=PS.find(q=>q.peer==G.tch),t=q&&q.p.ts;return Array.isArray(t)&&t[0]==G.r&&t[2]>2&&(t[3]?1:0)==(G.ot?1:0)};
 function netTick(dt){PS=people();const cl=PS.filter(q=>q.p.h&&!q.p.hid);hostP=cl[0]||null;
 if(room){if(isHost()&&hostP&&hostP.peer!=meId){set({h:null,g:null,b:null});if(!lastG||lastG.tch!=meId)set({T:null})}
@@ -489,7 +489,7 @@ let jolt=0,aim=0,tyaw=0,zoom=0,stand=0,lookX=0;
 const row=(i,n,v)=>{const d=document.createElement('div'),a=document.createElement('i'),b=document.createElement('b'),c=document.createElement('span');a.className='dot';a.style.background=COL[i%6];b.textContent=n;c.textContent=v;d.append(a,b,c);return d};
 function drawEnd(){const w=win(),champ=w[0]&&!dead(w[0])?w[0].id:'',out=my&&(my.hp<=0||slowOne(meId)),place=w.findIndex(q=>q.id==meId)+1,[cn,nd]=Array.isArray(G.c)?G.c.map(v=>num(v,0,99)):[0,0];let t,d,ok=0;
 if(HT()){const tw=G.w=='t',me=G.tch==meId,T=short(G.tch);ok=me?tw:my?!tw&&!out:0;t=ok?'你贏了！':me||my?'你輸了…':tw?'老師贏了！':'學生贏了！';
-d=(out?(slowOne(meId)?'你沒吃完 1 份，罰站。':'你被抓 3 次，罰站了。'):'')+(G.ot?(tw?`課後輔導翻盤！${me?'你':T+'老師'}抓到 ${otNeed()} 個人，老師贏！`:`課後輔導結束，${me?'你':T+'老師'}沒有翻盤，學生贏！`):G.lo?`下課了，沒有學生吃到 ${GOAL} 分，老師贏！`:tw?`${me?'你':T+'老師'}抓滿 ${nd} 次，老師贏！`:G.y?`${me?'你':T+'老師'}冤枉學生 3 次，被請去校長室，學生贏！`:`下課了，老師只抓到 ${cn} 次（目標 ${nd} 次），學生贏！`);if(champ)d+=`早餐冠軍：${champ==meId?'你':short(champ)}。`}
+d=(out?(slowOne(meId)?'你沒吃完 1 份，罰站。':'你被抓 3 次，罰站了。'):'')+(G.ot?(tw?`課後輔導翻盤！${me?'你':T+'老師'}抓到 ${otNeed()} 個人，老師贏！`:`課後輔導結束，${me?'你':T+'老師'}沒有翻盤，學生贏！`):G.lo?`下課了，沒罰站的人都沒吃到 ${GOAL} 分，老師贏！`:tw?`${me?'你':T+'老師'}抓滿 ${nd} 次，老師贏！`:G.y?`${me?'你':T+'老師'}冤枉學生 3 次，被請去校長室，學生贏！`:`下課了，老師只抓到 ${cn} 次（目標 ${nd} 次），學生贏！`);if(champ)d+=`早餐冠軍：${champ==meId?'你':short(champ)}。`}
 else if(champ&&champ==meId){ok=1;t='你贏了！';d='你撐到下課，分數第一名！'}else if(my&&my.hp<=0){t='你輸了…';d='被抓 3 次，罰站了。撐到下課才有機會贏。'}else{t='差一點！';d=`你是第 ${place} 名，冠軍是${short(champ)}。`}
 try{if(my){const b=+localStorage.getItem('bk-best')||0;if(my.sc>b)localStorage.setItem('bk-best',my.sc);d+=my.sc>b?`個人新紀錄 ${my.sc} 分！`:b?`個人最高 ${b} 分。`:''}else if(G.tch==meId){const b=+localStorage.getItem('bk-t2')||0;if(tsc>b)localStorage.setItem('bk-t2',tsc);d+=tsc?`老師得分 ${tsc}${tsc>b?'，新紀錄！':`，最高 ${b}。`}`:''}}catch(e){}
 {const me=G.tch==meId,k=me?(ok?'火眼金睛':G.y?'亂冤枉好人':'太好騙了'):my?(ok&&my.hp>0?'偷吃高手':slowOne(meId)||G.lo&&my.hp>0?'吃得太慢':sauceN?'偷吃不擦嘴':my.hp>0&&!HT()?'吃得太慢':'上課不專心'):'';$('stamp').textContent=k;$('stamp').hidden=!k;$('stamp').className=ok&&true?'good':''}$('etitle').textContent=t;$('end').classList.toggle('won',!!ok);$('esub').textContent=d;if(ok)[523,659,784,1047].forEach((f,i)=>tone(f,.3,.13,.9+i*.13,'triangle'));drawRank()}
